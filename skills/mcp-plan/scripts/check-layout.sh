@@ -514,7 +514,8 @@ done
 #        then the object is decoded. An object is cut from `{` to its matching `}`, braces inside
 #        JSON strings not counted (plan-template.md, cases are data). PROBLEM per object, with the
 #        start of the decoder's message.
-#    24. Every `game_id` and `target_game_id` value of a `Call` cell is a §0 value: a bare handle
+#    24. Every `game_id`, `project_id`, `target_game_id` and `target_project_id` value of a `Call`
+#        cell is a §0 value (the server takes both names, KING-24279): a bare handle
 #        that §0 names (`P1`, `P2`, `FOREIGN` …) or a quoted literal that §0 holds, as a whole token
 #        (`"7d3e"` is no §0 value although a uuid of §0 starts with it). Any other value
 #        is a PROBLEM unless the row's `Expected` cell names it as the probe, by its text
@@ -714,7 +715,7 @@ plan_call_objects() {  # $1 = plan; prints one problem per line, for checks 23�
       eval { JSON::PP->new->decode($j) };
       if ($@) { (my $m = $@) =~ s/\s+/ /g; $m =~ s/,? at (character offset|\S+ line) .*//; print "`$id` has an argument object that is not JSON once the handles are strings: " . substr($m, 0, 60) . $tail }
     }
-    while ($c =~ /"((?:target_)?game_id)"\s*:\s*("(?:[^"\\]|\\.)*"|<[^<]*?>(?=\s*[,}\]])|[^,}\s]+)/g) {   # 24
+    while ($c =~ /"((?:target_)?(?:game|project)_id)"\s*:\s*("(?:[^"\\]|\\.)*"|<[^<]*?>(?=\s*[,}\]])|[^,}\s]+)/g) {   # 24
       my ($k, $v) = ($1, $2); my $ok;
       my $whole = sub { my ($t, $x) = @_; $x ne "" && $t =~ /(?<![A-Za-z0-9_-])\Q$x\E(?![A-Za-z0-9_-])/ };
       if ($v =~ /^"(.*)"$/) { my $lit = $1; $ok = $whole->($zero, $lit) || $whole->($e, $lit) }

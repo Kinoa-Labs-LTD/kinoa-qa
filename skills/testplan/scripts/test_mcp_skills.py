@@ -771,6 +771,28 @@ class CheckLayoutOnFixtures(TempTree):
         self.assertIn(self.P + "`export-ok-01` sends target_game_id <id of step 1>, which is no §0 value and not "
                       "named in its Expected cell (plan-template.md, cases are data)", out.splitlines(), out)
 
+    # --- KING-24279: the server takes project_id beside game_id ---
+
+    def test_24_flags_a_project_id_that_is_no_zero_value(self):
+        row = '| `list-iso-05` | `kinoa_widget_list {"project_id": "not-a-project"}` | `ok: false` |\n'
+        code, out = self.check({self.PLAN: current_plan(extra_rows=row)})
+        self.assertIn(self.P + '`list-iso-05` sends project_id "not-a-project", which is no §0 value and not named in '
+                      "its Expected cell (plan-template.md, cases are data)", out.splitlines(), out)
+        self.assertEqual(1, code, out)
+
+    def test_24_flags_a_target_project_id_placeholder_beside_a_game_id(self):
+        row = ('| `export-ok-02` | `kinoa_widget_export {"game_id": P1, "target_project_id": <id of step 1>}` '
+               '| `ok: true` |\n')
+        code, out = self.check({self.PLAN: current_plan(extra_rows=row)})
+        self.assertIn(self.P + "`export-ok-02` sends target_project_id <id of step 1>, which is no §0 value and not "
+                      "named in its Expected cell (plan-template.md, cases are data)", out.splitlines(), out)
+        self.assertFalse(any("sends game_id" in l for l in out.splitlines()), out)
+
+    def test_24_accepts_a_project_id_handle_of_zero(self):
+        row = '| `list-sem-03` | `kinoa_widget_list {"project_id": P1, "target_project_id": P1}` | `ok: true` |\n'
+        code, out = self.check({self.PLAN: current_plan(extra_rows=row)})
+        self.assertEqual([], flagged_lines(out), out)
+
     def test_23_accepts_a_placeholder_that_holds_an_arrow(self):
         plan = current_plan(create_call='`kinoa_widget_create {"game_id": P1, "name": "NAME-a", '
                                         '"confirm_token": <token of step 1 -> preview>}`')

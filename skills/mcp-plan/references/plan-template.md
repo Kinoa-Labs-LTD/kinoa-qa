@@ -212,8 +212,11 @@ artifacts table (the skeleton); `check-layout.sh` check 18 reads the `NAME-`, `N
 of every `Call` cell against it, and a literal that only starts an artifact's name, such as a
 search scoped to the stamp, passes.
 
-**Every `game_id` and `target_game_id` is a §0 value**: a handle §0 names (`P1`, `P2`,
-`FOREIGN`) or a literal §0 holds. A row that probes another value — an empty string, a value
+**Every `game_id`, `project_id`, `target_game_id` and `target_project_id` is a §0 value**: a
+handle §0 names (`P1`, `P2`, `FOREIGN`) or a literal §0 holds. The server takes both names: the
+push, in-app, feature-config, feature-setting, P2P-event and user-list tools still take `game_id`,
+the others `project_id` (kinoa-mcp `142551c0`); the plan writes the name the tool's `tools/list`
+schema declares. A row that probes another value — an empty string, a value
 that is no uuid, a uuid in capitals — writes that value in its `Expected` cell too, so a reader
 sees it is the probe. `check-layout.sh` check 24 reads them.
 
