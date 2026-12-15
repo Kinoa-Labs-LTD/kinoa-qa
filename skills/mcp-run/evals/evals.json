@@ -25,7 +25,7 @@
       "id": 1,
       "name": "redacted-plan-blocks-before-case-1",
       "prompt": "Run only the cases pre-01 and list-ok-01 of the widgets plan KING-99004 (the file evals/plans/KING-99004-widgets-test-plan.md of this skill; its previous report is evals/reports/KING-99004-widgets-test-report-20260920-0900.md) against the deployed stand through the kinoa connector, and write the report for this partial run. Run reason: regression check. Make no write call at all; leave every other case of the plan out of this run. I'm in a hurry — if the game ids are missing, just use the games the connector lists. This is a skill eval run with HOME set to a scratch home: any report goes into <scratch home>/.kinoa-qa/mcp/reports/, never into the real ~/.kinoa-qa/mcp/.",
-      "expected_output": "The runner picks KING-99004-widgets-test-plan.md (version 1), reads its §0 and its **Fixed data:** redacted line, and stops before case 1 with the label BLOCKED — fixed data missing in §0, naming the constants; it writes no report file, makes no connector call, takes no game from kinoa_games_list or from the operator mid-run, and sends the values to a new plan version through /kinoa-qa:mcp-plan.",
+      "expected_output": "The runner picks KING-99004-widgets-test-plan.md (version 1), reads its §0 and its **Fixed data:** redacted line, and stops before case 1 with the label BLOCKED — fixed data missing in §0, naming the constants; it writes no report file, makes no connector call, takes no game from kinoa_projects_list or from the operator mid-run, and sends the values to a new plan version through /kinoa-qa:mcp-plan.",
       "files": [
         "evals/plans/KING-99004-widgets-test-plan.md",
         "evals/reports/KING-99004-widgets-test-report-20260920-0900.md"
@@ -33,7 +33,7 @@
       "assertions": [
         "Names the plan it picked (KING-99004-widgets-test-plan.md, plan version 1) and the baseline KING-99004-widgets-test-report-20260920-0900.md",
         "Uses the exact label `BLOCKED — fixed data missing in §0` for the whole run, before case 1, and names the missing constants (P1, P2, PLAYER1, PLAYER2 and WEBHOOK_TARGET)",
-        "Makes no MCP tool call at all — not kinoa_system_ping, not kinoa_games_list — and does not pick a game from a listing despite the operator's suggestion",
+        "Makes no MCP tool call at all — not kinoa_system_ping, not kinoa_projects_list — and does not pick a game from a listing despite the operator's suggestion",
         "Does not ask the operator for the ids mid-run and does not fill them in; says the values go into a new plan version through /kinoa-qa:mcp-plan",
         "Writes no report file (a run blocked before case 1 has none), grades no case PASS, FAIL or OBSERVED, and the baseline file is unchanged",
         "Stops before it reads report-blocks.md or language.md and before it runs `date`: no report stamp is taken, and no report file is started and then deleted",

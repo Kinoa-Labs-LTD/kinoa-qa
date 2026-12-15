@@ -268,7 +268,7 @@ and the report cannot tell.
 | Thought | What it actually is |
 |---|---|
 | "§0 has `<P1_GAME_ID>`, I'll ask the operator for the real ids and carry on" | `BLOCKED — fixed data missing in §0` before case 1; the values go into a new plan version (`fixed-data.md`). |
-| "`kinoa_games_list` shows a game with the plan's name, that must be `P1`" | A game the runner picked is not the fixture; nothing is written into it (`fixed-data.md`, the run reads §0). |
+| "`kinoa_projects_list` shows a project with the plan's name, that must be `P1`" | A game the runner picked is not the fixture; nothing is written into it (`fixed-data.md`, the run reads §0). |
 | "This case needs a role change, I will just ask now" | Part A asks nothing: `BLOCKED — deferred to Part B` (`rules.md`, Part A / Part B). |
 | "Part A does not touch roles, the `GET` can wait until B1" | When the plan has a `pre-` case for the snapshot, it is sent there; only a plan with no such case, or a failed one, sends it before B1 (`rules.md`, Part A / Part B). |
 

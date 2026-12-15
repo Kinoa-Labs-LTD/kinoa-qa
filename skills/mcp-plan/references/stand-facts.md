@@ -26,7 +26,8 @@ requests, with the handles a plan writes and the run replaces by the literal val
   for a game row — a plan never names another scope, because a row for a scope outside the
   fixture changes the caller's access to a game the run does not test and cannot restore. `role`
   is one of the names `roles.yml` defines, in lower case; the plans use `viewer`, `operator`,
-  `tester` and `owner`. A `PUT` for a scope that already has a row replaces its role: one row per
+  `tester` and `owner`. `roles.yml` also defines `developer`: every `kinoa_*` tool, but not
+  `admin_panel`, which only `owner` holds (kinoa-mcp `142551c0`). A `PUT` for a scope that already has a row replaces its role: one row per
   (user, scope).
 - **Removing all rows is one `DELETE` per row the `GET` showed.** There is no bulk delete, and a
   `DELETE` for a scope with no row is harmless, so a checkpoint that wants "no row" deletes the
@@ -123,8 +124,9 @@ a second token for one intended change and muddies any token-replay evidence.
 
 `kinoa-mcp.safety.dry-run` (env `KINOA_MCP_DRY_RUN`) stops every write tool at preview and issues
 **no** confirm token. It is a server-side switch: a run cannot turn it off, and no argument works
-around it. Detect it on the run's first preview — `meta.dryRun: true`, `meta.confirmToken: null`,
-and an instruction line saying writes are currently disabled.
+around it. Detect it on the run's first preview — `meta.dryRun: true`, no `meta.confirmToken`
+(the field is left out, not sent as `null`; verified at kinoa-mcp `142551c0`), and an instruction
+line saying writes are currently disabled.
 
 If it is on, say so in the report's first line and record every executing write as
 `BLOCKED — writes disabled server-side (dry-run)`, never `FAIL`: the server was told not to

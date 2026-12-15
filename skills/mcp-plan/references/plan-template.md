@@ -212,8 +212,11 @@ artifacts table (the skeleton); `check-layout.sh` check 18 reads the `NAME-`, `N
 of every `Call` cell against it, and a literal that only starts an artifact's name, such as a
 search scoped to the stamp, passes.
 
-**Every `game_id` and `target_game_id` is a §0 value**: a handle §0 names (`P1`, `P2`,
-`FOREIGN`) or a literal §0 holds. A row that probes another value — an empty string, a value
+**Every `game_id`, `project_id`, `target_game_id` and `target_project_id` is a §0 value**: a
+handle §0 names (`P1`, `P2`, `FOREIGN`) or a literal §0 holds. The server takes both names: the
+push, in-app, feature-config, feature-setting, P2P-event and user-list tools still take `game_id`,
+the others `project_id` (kinoa-mcp `142551c0`); the plan writes the name the tool's `tools/list`
+schema declares. A row that probes another value — an empty string, a value
 that is no uuid, a uuid in capitals — writes that value in its `Expected` cell too, so a reader
 sees it is the probe. `check-layout.sh` check 24 reads them.
 
@@ -222,6 +225,12 @@ count it. The value starts with `len<N>-`, where `N` is the length of the whole 
 characters, prefix included, then counted filler blocks of `0123456789` up to exactly `N`
 characters. The shape is required, not an example: `check-layout.sh` check 19 counts every
 `"len<N>-…"` literal of a `Call` cell. Never a description such as "255 characters of `A`".
+A field whose input-schema `pattern` refuses a character of that shape (the `-`, a digit) gets no
+length probe: the registry reports a too-long value that breaks the pattern with both violations,
+under the same `rule` and `path`, so the case cannot tell which one refused, and a value at the limit
+is never accepted. Its §1.3 row says ``not reachable: the pattern refuses len<N>-``; a plan with no
+§1.3 says so in one sentence of the tool section's paragraph. The pattern itself is a `schema` case
+of its own.
 
 `check-layout.sh` reads the `Call` cells for the rest of this section too: check 23 decodes every
 `{…}` argument object as JSON once the handles are taken as strings, and check 25 reports a cell
@@ -421,6 +430,22 @@ not break the rule that grey probes go last (`rules.md`, Part A / Part B). The m
   stays in §Grey.
 
 Check 27 reports a `grey-NN` row inside a tool section whose id that paragraph does not name.
+
+**The role-revocation pair.** A probe that a token minted under a role that may write is refused
+once that role is gone needs its mint in an earlier Part B checkpoint than its confirm. The mint is a
+preview, so, like the token-expiry pair, it does not break the rule that grey probes go last. The pair:
+- the mint row is the last row of a checkpoint whose role may call the tool; it records the token
+  (`Record: TOKEN_R` = `meta.confirmToken`);
+- the confirming row is one of the grey-box probes of Part B, which go last under the final
+  checkpoint's state, and that state must deny the tool: the call of the mint row plus
+  `"confirm_token": TOKEN_R`;
+- it expects `PERMISSION_DENIED` whatever the token's age. The registry checks the role before the
+  write gate on every leg, the confirm leg included (kinoa-mcp `McpToolRegistry`, `142551c0`), and the
+  token is checked only inside the write gate, so a `CONFIRM_TOKEN_INVALID` answer, `confirm token
+  expired` included, is a `FAIL` with a finding: the confirm leg got past the role check under a role
+  that may not call the tool;
+- both rows keep their `role-<tool>-NN` ids, and the paragraph above the confirming row's table names
+  the mint row.
 
 **What check 27 reports**, each with a `PROBLEM` line:
 - `§1.4 Segments is missing`: there is no `### 1.4` heading, or no table row under it;

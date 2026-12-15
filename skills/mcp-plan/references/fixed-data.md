@@ -15,7 +15,7 @@ into §0 of the plan.
 
 | Constant | What the operator supplies | Role |
 |---|---|---|
-| `P1` | a game uuid and the game's name exactly as `kinoa_games_list` shows it; an operator's label goes in brackets after it | Primary game: all CRUD, validations and loophole probes |
+| `P1` | a game uuid and the game's name exactly as `kinoa_projects_list` shows it; an operator's label goes in brackets after it | Primary game: all CRUD, validations and loophole probes |
 | `P2` | a game uuid and the game's name as for `P1`; **the same company as `P1`** | Secondary game: cross-game isolation, scope precedence |
 | `COMPANY` | the uuid of the company that owns `P1` and `P2`, as the admin panel's company page shows it | Scope id of every `COMPANY` row of Part B |
 | `ADMIN_API` | the base URL of the stand's admin panel API: `https://<stand host>/internal/mcp-admin/api`, no trailing slash | Where the run sends the role requests of Part B ([`stand-facts.md`](stand-facts.md#the-admin-role-api)) |
@@ -58,7 +58,7 @@ show the operator two things and ask whether those values still hold: the §0 of
 version of the same plan, and a fixture the operator saved in the chat's memory. A yes is an
 answer, silence is not, and a saved value is never used without that yes, because a fixture can
 change between two stories; a redacted `<…>` value is no value. Nothing else is a source: not
-`kinoa_games_list` or `kinoa_player_search` through the connector, not another story's plan, not
+`kinoa_projects_list` or a player lookup through the connector, not another story's plan, not
 a memory note that is not the operator's saved fixture, not a game that "looks like a test game".
 An operator who says "look them up yourself" is answered with the list of values the plan needs,
 not with a connector call: that permission does not make a discovered game the operator's
@@ -81,7 +81,7 @@ once, so it can never be used to give one game a role and leave the other at Vie
 GAME-scope row on `P1` plus a COMPANY row is a real precedence test (GAME wins for `P1`, COMPANY
 still applies to `P2`), and "COMPANY role on P1's company does not reach P2" is not a case this
 fixture can express — do not write one, because it can only pass or fail for the wrong reason.
-Cross-game *isolation* cases are unaffected: they turn on the `game_id` argument and the `games[]`
+Cross-game *isolation* cases are unaffected: they turn on the `game_id` / `project_id` argument and the `games[]`
 claim, not on the company.
 
 Bind the players as `PLAYER1` / `PLAYER2` **in that order**, and keep the same two players across
