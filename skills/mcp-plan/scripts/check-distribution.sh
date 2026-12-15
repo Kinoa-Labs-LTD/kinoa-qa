@@ -12,7 +12,8 @@
 # - a pattern scan, case-insensitive:
 #   - any e-mail outside the reserved example domains, plain or `%40`-encoded;
 #   - any uuid in a fixture position that is not a fictional value: a game id argument or field
-#     (`game_id`, `gameId`, `source_game_id`, `targetGameId`, `games: [...]`), a user or player id
+#     or a project id (`game_id`, `gameId`, `source_game_id`, `targetGameId`, `games: [...]`, and the
+#     same with `project`, KING-24279), a user or player id
 #     (`user_id`, `player_id`, `test_player_ids`), a `kinoa-mcp://<kind>/<uuid>` URI, an admin role
 #     API position (`scopeId`, `scope_id`, `company_id` and the `users/<uuid>/roles` path), and a
 #     §0 fixture line: a table row whose first cell is `P1`/`P2`/`COMPANY`/`PLAYER1`/`PLAYER2`
@@ -46,7 +47,7 @@ FICTIONAL="^($FICTIONAL)"
 HANDLE='`?(\*\*)?`?(P[12]|PLAYER[12]|COMPANY)`?(\*\*)?`?'
 # Fixture positions. Case-insensitive ones first, then the §0 handle shapes (case-sensitive: `p1`
 # in prose is not a handle).
-POS_I="\"?(source_?|target_?)?game_?id\"? *[:=] *\"?$UUID|\"?games\"? *: *\[ *\"?$UUID|(user|player)_?ids?[^0-9a-f]{0,12}$UUID|test_player_ids[^0-9a-f]{0,12}$UUID|kinoa-mcp://[a-z-]+/$UUID|\"?(scope_?id|company_?id)\"? *[:=] *\"?$UUID|scope_?id=$UUID|users/$UUID/roles"
+POS_I="\"?(source_?|target_?)?(game|project)_?id\"? *[:=] *\"?$UUID|\"?(games|projects)\"? *: *\[ *\"?$UUID|(user|player)_?ids?[^0-9a-f]{0,12}$UUID|test_player_ids[^0-9a-f]{0,12}$UUID|kinoa-mcp://[a-z-]+/$UUID|\"?(scope_?id|company_?id)\"? *[:=] *\"?$UUID|scope_?id=$UUID|users/$UUID/roles"
 POS_H="^ *\| *$HANDLE[^|]*\|.*$UUID|^ *[-*] +$HANDLE.*$UUID|(^|[^A-Za-z0-9_])$HANDLE *= *\`?$UUID"
 MAX=40
 fail=0

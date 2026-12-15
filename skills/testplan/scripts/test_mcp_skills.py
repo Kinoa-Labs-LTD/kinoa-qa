@@ -1075,6 +1075,26 @@ class DistributionScan(TempTree):
         result = self.scan(self.planted('`{"game_id": "' + FICTIONAL_GAME + '"}` ' + token))
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
 
+    def test_flags_a_real_looking_project_id(self):   # KING-24279
+        for key in ("project_id", "target_project_id", "projectId"):
+            with self.subTest(key=key):
+                result = self.scan(self.planted('`{"' + key + '": "' + REAL_LOOKING_GAME + '"}`'))
+                self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+                self.assertTrue(any(l.startswith("PERSONAL DATA: uuid in a fixture position in")
+                                    for l in result.stdout.splitlines()), result.stdout)
+
+    def test_flags_a_project_id_inside_a_confirm_token(self):
+        token = self.token({"tool": "kinoa_widget_create", "project_id": REAL_LOOKING_GAME})
+        result = self.scan(self.planted("confirm_token: " + token))
+        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+        self.assertTrue(any(l.startswith("PERSONAL DATA: uuid in a decoded confirm token in")
+                            for l in result.stdout.splitlines()), result.stdout)
+
+    def test_a_fictional_project_id_passes(self):
+        token = self.token({"project_id": FICTIONAL_GAME})
+        result = self.scan(self.planted('`{"project_id": "' + FICTIONAL_GAME + '"}` ' + token))
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+
     def copied_plan_skill(self, fixed_data):
         """A copy of mcp-plan's scripts with `fixed_data` as its references/fixed-data.md."""
         shutil.copytree(os.path.join(ROOT, "skills", "mcp-plan", "scripts"),
