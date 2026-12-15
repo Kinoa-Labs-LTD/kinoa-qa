@@ -9,6 +9,35 @@ The version lives in `.claude-plugin/plugin.json` and nowhere else. Claude Code 
 installed plugin **only when that string changes**, so a merge that does not bump it never
 reaches anyone who already installed the plugin.
 
+## 0.8.1 — 2026-12-15
+
+**`mcp-plan`: the references follow the stand again** (KING-24279). Planning chats found that the
+references name an error code, tools and a dry-run shape the stand no longer has; each finding was
+checked against kinoa-mcp `142551c0`. Update the plugin before the next plan; plans and reports
+that exist stay valid.
+
+- **`check-layout.sh` check 24** reads `project_id` and `target_project_id` too. The server takes
+  both names: the push, in-app, feature-config, feature-setting, P2P-event and user-list tools still
+  take `game_id`, the others `project_id`.
+- **`check-distribution.sh`** treats a uuid after `project_id`, `target_project_id`, `projectId` or
+  `projects: [` as a fixture position, in the files and in decoded confirm tokens.
+- **`rules.md`.** `GAME_ACCESS_DENIED` is `PROJECT_ACCESS_DENIED`. The mint row of the new
+  role-revocation pair is the second exception to "grey-box probes go last".
+- **`plan-template.md`.** Check 24 and its four argument names. A field whose pattern refuses the
+  `len<N>-` shape gets no length probe; its §1.2 row says
+  ``not reachable: the pattern refuses len<N>-``. The role-revocation pair: the mint in the
+  checkpoint before the one that takes the role away, the confirm at the end of that checkpoint,
+  `PERMISSION_DENIED` expected, `BLOCKED` when the token expired first.
+- **`stand-facts.md`.** Under dry-run the preview carries no `meta.confirmToken` (left out, not
+  `null`). `roles.yml` also defines `developer`.
+- **`fixed-data.md`.** `kinoa_projects_list` in place of `kinoa_games_list`; `kinoa_player_search`
+  is gone.
+
+Not in this version: the games-claim line of `stand-facts.md` and the clock it gives `rules.md`.
+Since KING-24117 (kinoa-mcp `22e93f07`, 2026-12-01) the server refreshes the session when a tool
+targets a project the claim misses, at most once per 30 s, so "up to 15 minutes" is stale. The
+new value waits for a probe on the stand.
+
 ## 0.8.0 — 2026-11-10
 
 This version holds the two steps of the cost pass (KING-24108). Step 1 moves Part A into segment
