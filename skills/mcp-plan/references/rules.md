@@ -157,8 +157,8 @@ testing", "this checks my own document, not the stand", "this link is meant to b
 - The grey-box probes are the last thing in each part, never interleaved with the rest, because a
   probe floods, expires or deletes what a later case expects untouched. Two rows are the exception,
   each a preview only: the mint row of the token-expiry pair, which sits in a tool section, and the
-  mint row of the role-revocation pair, which sits in the Part B checkpoint before the one that
-  takes the role away ([`plan-template.md`](plan-template.md#segments)).
+  mint row of the role-revocation pair, which sits in an earlier Part B checkpoint whose role may
+  call the tool, while its confirm stays with the Part B grey-box probes ([`plan-template.md`](plan-template.md#segments)).
 
 ## Statuses
 

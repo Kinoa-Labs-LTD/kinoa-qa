@@ -25,13 +25,14 @@ that exist stay valid.
   role-revocation pair is the second exception to "grey-box probes go last".
 - **`plan-template.md`.** Check 24 and its four argument names. A field whose pattern refuses the
   `len<N>-` shape gets no length probe; its §1.2 row says
-  ``not reachable: the pattern refuses len<N>-``. The role-revocation pair: the mint in the
-  checkpoint before the one that takes the role away, the confirm at the end of that checkpoint,
-  `PERMISSION_DENIED` expected, `BLOCKED` when the token expired first.
+  ``not reachable: the pattern refuses len<N>-`` in its §1.3 row. The role-revocation pair: the
+  mint in a checkpoint whose role may call the tool, the confirm with the Part B grey-box probes
+  under a final state that denies it, `PERMISSION_DENIED` expected whatever the token's age; a
+  `CONFIRM_TOKEN_INVALID` answer is a `FAIL`.
 - **`stand-facts.md`.** Under dry-run the preview carries no `meta.confirmToken` (left out, not
   `null`). `roles.yml` also defines `developer`.
-- **`fixed-data.md`.** `kinoa_projects_list` in place of `kinoa_games_list`; `kinoa_player_search`
-  is gone.
+- **`fixed-data.md`, `mcp-run/SKILL.md`, the evals.** `kinoa_projects_list` in place of
+  `kinoa_games_list`; `kinoa_player_search` is gone.
 
 Not in this version: the games-claim line of `stand-facts.md` and the clock it gives `rules.md`.
 Since KING-24117 (kinoa-mcp `22e93f07`, 2026-12-01) the server refreshes the session when a tool

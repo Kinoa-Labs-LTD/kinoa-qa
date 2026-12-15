@@ -1924,6 +1924,31 @@ class Findings20261215(unittest.TestCase):
             with self.subTest(file=name):
                 self.assertIn("role-revocation pair", self.read(name))
 
+    # --- the fix pass after the whole-branch review ---
+
+    def test_no_skill_or_eval_names_what_the_server_dropped(self):
+        for rel in ("mcp-plan/SKILL.md", "mcp-run/SKILL.md", "mcp-plan/evals/evals.json", "mcp-run/evals/evals.json"):
+            with open(os.path.join(ROOT, "skills", rel), encoding="utf-8") as f:
+                text = f.read()
+            for gone in ("GAME_ACCESS_DENIED", "kinoa_games_list", "kinoa_player_search"):
+                with self.subTest(file=rel, gone=gone):
+                    self.assertNotIn(gone, text)
+
+    def test_an_expired_token_after_a_revocation_is_a_fail_not_blocked(self):
+        text = self.read("plan-template.md")
+        self.assertIn("`PERMISSION_DENIED` whatever the token's age", text)
+        self.assertNotIn("makes the probe `BLOCKED`", text)
+
+    def test_the_revocation_confirm_goes_with_the_part_b_grey_probes(self):
+        text = self.read("plan-template.md")
+        self.assertIn("one of the grey-box probes of Part B", text)
+        self.assertNotIn("at the end of that later checkpoint", text)
+
+    def test_the_not_reachable_length_goes_to_section_1_3(self):
+        text = self.read("plan-template.md")
+        self.assertIn("Its §1.3 row says ``not reachable: the pattern refuses len<N>-``", text)
+        self.assertNotIn("before its length is judged", text)
+
 
 if __name__ == "__main__":
     unittest.main()

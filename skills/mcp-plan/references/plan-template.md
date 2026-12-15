@@ -226,9 +226,11 @@ characters, prefix included, then counted filler blocks of `0123456789` up to ex
 characters. The shape is required, not an example: `check-layout.sh` check 19 counts every
 `"len<N>-…"` literal of a `Call` cell. Never a description such as "255 characters of `A`".
 A field whose input-schema `pattern` refuses a character of that shape (the `-`, a digit) gets no
-length probe: the pattern would refuse the value before its length is judged, so the case would
-test the pattern. Its §1.2 row says ``not reachable: the pattern refuses len<N>-``, and the
-pattern itself is a `schema` case of its own.
+length probe: the registry reports a too-long value that breaks the pattern with both violations,
+under the same `rule` and `path`, so the case cannot tell which one refused, and a value at the limit
+is never accepted. Its §1.3 row says ``not reachable: the pattern refuses len<N>-``; a plan with no
+§1.3 says so in one sentence of the tool section's paragraph. The pattern itself is a `schema` case
+of its own.
 
 `check-layout.sh` reads the `Call` cells for the rest of this section too: check 23 decodes every
 `{…}` argument object as JSON once the handles are taken as strings, and check 25 reports a cell
@@ -432,19 +434,18 @@ Check 27 reports a `grey-NN` row inside a tool section whose id that paragraph d
 **The role-revocation pair.** A probe that a token minted under a role that may write is refused
 once that role is gone needs its mint in an earlier Part B checkpoint than its confirm. The mint is a
 preview, so, like the token-expiry pair, it does not break the rule that grey probes go last. The pair:
-- the mint row is the last row of the last checkpoint whose role may call the tool, right before the
-  checkpoint that takes that right away; it records the token (`Record: TOKEN_R` =
-  `meta.confirmToken`);
-- the confirming row is a grey-box probe at the end of that later checkpoint: the call of the mint
-  row plus `"confirm_token": TOKEN_R`, and it expects `PERMISSION_DENIED` — the registry checks the
-  role before the write gate on every leg, the confirm leg included (kinoa-mcp `McpToolRegistry`,
-  `142551c0`);
+- the mint row is the last row of a checkpoint whose role may call the tool; it records the token
+  (`Record: TOKEN_R` = `meta.confirmToken`);
+- the confirming row is one of the grey-box probes of Part B, which go last under the final
+  checkpoint's state, and that state must deny the tool: the call of the mint row plus
+  `"confirm_token": TOKEN_R`;
+- it expects `PERMISSION_DENIED` whatever the token's age. The registry checks the role before the
+  write gate on every leg, the confirm leg included (kinoa-mcp `McpToolRegistry`, `142551c0`), and the
+  token is checked only inside the write gate, so a `CONFIRM_TOKEN_INVALID` answer, `confirm token
+  expired` included, is a `FAIL` with a finding: the confirm leg got past the role check under a role
+  that may not call the tool;
 - both rows keep their `role-<tool>-NN` ids, and the paragraph above the confirming row's table names
-  the mint row;
-- the confirm leg must come while the token is still valid, counted from the mint (its lifetime is in
-  `stand-facts.md`, budgets), so only the request block, the ≥ 20 s wait and that checkpoint's own
-  rows lie between the two. An answer
-  `confirm token expired` makes the probe `BLOCKED`, never `PASS`: it proves nothing about the role.
+  the mint row.
 
 **What check 27 reports**, each with a `PROBLEM` line:
 - `§1.4 Segments is missing`: there is no `### 1.4` heading, or no table row under it;
