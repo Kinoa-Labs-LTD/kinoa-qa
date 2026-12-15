@@ -225,6 +225,10 @@ count it. The value starts with `len<N>-`, where `N` is the length of the whole 
 characters, prefix included, then counted filler blocks of `0123456789` up to exactly `N`
 characters. The shape is required, not an example: `check-layout.sh` check 19 counts every
 `"len<N>-…"` literal of a `Call` cell. Never a description such as "255 characters of `A`".
+A field whose input-schema `pattern` refuses a character of that shape (the `-`, a digit) gets no
+length probe: the pattern would refuse the value before its length is judged, so the case would
+test the pattern. Its §1.2 row says ``not reachable: the pattern refuses len<N>-``, and the
+pattern itself is a `schema` case of its own.
 
 `check-layout.sh` reads the `Call` cells for the rest of this section too: check 23 decodes every
 `{…}` argument object as JSON once the handles are taken as strings, and check 25 reports a cell
@@ -424,6 +428,23 @@ not break the rule that grey probes go last (`rules.md`, Part A / Part B). The m
   stays in §Grey.
 
 Check 27 reports a `grey-NN` row inside a tool section whose id that paragraph does not name.
+
+**The role-revocation pair.** A probe that a token minted under a role that may write is refused
+once that role is gone needs its mint in an earlier Part B checkpoint than its confirm. The mint is a
+preview, so, like the token-expiry pair, it does not break the rule that grey probes go last. The pair:
+- the mint row is the last row of the last checkpoint whose role may call the tool, right before the
+  checkpoint that takes that right away; it records the token (`Record: TOKEN_R` =
+  `meta.confirmToken`);
+- the confirming row is a grey-box probe at the end of that later checkpoint: the call of the mint
+  row plus `"confirm_token": TOKEN_R`, and it expects `PERMISSION_DENIED` — the registry checks the
+  role before the write gate on every leg, the confirm leg included (kinoa-mcp `McpToolRegistry`,
+  `142551c0`);
+- both rows keep their `role-<tool>-NN` ids, and the paragraph above the confirming row's table names
+  the mint row;
+- the confirm leg must come while the token is still valid, counted from the mint (its lifetime is in
+  `stand-facts.md`, budgets), so only the request block, the ≥ 20 s wait and that checkpoint's own
+  rows lie between the two. An answer
+  `confirm token expired` makes the probe `BLOCKED`, never `PASS`: it proves nothing about the role.
 
 **What check 27 reports**, each with a `PROBLEM` line:
 - `§1.4 Segments is missing`: there is no `### 1.4` heading, or no table row under it;

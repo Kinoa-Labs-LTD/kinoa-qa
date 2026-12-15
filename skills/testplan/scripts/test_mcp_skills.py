@@ -1893,5 +1893,37 @@ class ReviewFixes20261110(unittest.TestCase):
                 self.assertIn(phrase, run)
 
 
+class Findings20261215(unittest.TestCase):
+    """KING-24279: the mcp-plan references follow kinoa-mcp 142551c0."""
+    REFS = os.path.join(ROOT, "skills", "mcp-plan", "references")
+
+    def read(self, name):
+        with open(os.path.join(self.REFS, name), encoding="utf-8") as f:
+            return f.read()
+
+    def test_no_reference_names_what_the_server_dropped(self):
+        for name in sorted(set(os.listdir(self.REFS)) - {"background.md"}):   # history names the old ones
+            text = self.read(name)
+            for gone in ("GAME_ACCESS_DENIED", "kinoa_games_list", "kinoa_player_search", "confirmToken: null"):
+                with self.subTest(file=name, gone=gone):
+                    self.assertNotIn(gone, text)
+
+    def test_stand_facts_say_dry_run_omits_the_token_and_name_developer(self):
+        text = self.read("stand-facts.md")
+        self.assertIn("no `meta.confirmToken`", text)
+        self.assertIn("`developer`", text)
+
+    def test_fixed_data_names_the_projects_list(self):
+        self.assertIn("`kinoa_projects_list`", self.read("fixed-data.md"))
+
+    def test_a_length_the_pattern_refuses_is_not_reachable(self):
+        self.assertIn("``not reachable: the pattern refuses len<N>-``", self.read("plan-template.md"))
+
+    def test_the_role_revocation_pair_is_the_second_mint_exception(self):
+        for name in ("rules.md", "plan-template.md"):
+            with self.subTest(file=name):
+                self.assertIn("role-revocation pair", self.read(name))
+
+
 if __name__ == "__main__":
     unittest.main()
