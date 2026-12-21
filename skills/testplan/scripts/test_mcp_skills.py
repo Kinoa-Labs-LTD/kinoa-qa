@@ -771,6 +771,28 @@ class CheckLayoutOnFixtures(TempTree):
         self.assertIn(self.P + "`export-ok-01` sends target_game_id <id of step 1>, which is no §0 value and not "
                       "named in its Expected cell (plan-template.md, cases are data)", out.splitlines(), out)
 
+    # --- KING-24279: the server takes project_id beside game_id ---
+
+    def test_24_flags_a_project_id_that_is_no_zero_value(self):
+        row = '| `list-iso-05` | `kinoa_widget_list {"project_id": "not-a-project"}` | `ok: false` |\n'
+        code, out = self.check({self.PLAN: current_plan(extra_rows=row)})
+        self.assertIn(self.P + '`list-iso-05` sends project_id "not-a-project", which is no §0 value and not named in '
+                      "its Expected cell (plan-template.md, cases are data)", out.splitlines(), out)
+        self.assertEqual(1, code, out)
+
+    def test_24_flags_a_target_project_id_placeholder_beside_a_game_id(self):
+        row = ('| `export-ok-02` | `kinoa_widget_export {"game_id": P1, "target_project_id": <id of step 1>}` '
+               '| `ok: true` |\n')
+        code, out = self.check({self.PLAN: current_plan(extra_rows=row)})
+        self.assertIn(self.P + "`export-ok-02` sends target_project_id <id of step 1>, which is no §0 value and not "
+                      "named in its Expected cell (plan-template.md, cases are data)", out.splitlines(), out)
+        self.assertFalse(any("sends game_id" in l for l in out.splitlines()), out)
+
+    def test_24_accepts_a_project_id_handle_of_zero(self):
+        row = '| `list-sem-03` | `kinoa_widget_list {"project_id": P1, "target_project_id": P1}` | `ok: true` |\n'
+        code, out = self.check({self.PLAN: current_plan(extra_rows=row)})
+        self.assertEqual([], flagged_lines(out), out)
+
     def test_23_accepts_a_placeholder_that_holds_an_arrow(self):
         plan = current_plan(create_call='`kinoa_widget_create {"game_id": P1, "name": "NAME-a", '
                                         '"confirm_token": <token of step 1 -> preview>}`')
@@ -1051,6 +1073,26 @@ class DistributionScan(TempTree):
     def test_a_fictional_game_id_passes(self):
         token = self.token({"game_id": FICTIONAL_GAME})
         result = self.scan(self.planted('`{"game_id": "' + FICTIONAL_GAME + '"}` ' + token))
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+
+    def test_flags_a_real_looking_project_id(self):   # KING-24279
+        for key in ("project_id", "target_project_id", "projectId"):
+            with self.subTest(key=key):
+                result = self.scan(self.planted('`{"' + key + '": "' + REAL_LOOKING_GAME + '"}`'))
+                self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+                self.assertTrue(any(l.startswith("PERSONAL DATA: uuid in a fixture position in")
+                                    for l in result.stdout.splitlines()), result.stdout)
+
+    def test_flags_a_project_id_inside_a_confirm_token(self):
+        token = self.token({"tool": "kinoa_widget_create", "project_id": REAL_LOOKING_GAME})
+        result = self.scan(self.planted("confirm_token: " + token))
+        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+        self.assertTrue(any(l.startswith("PERSONAL DATA: uuid in a decoded confirm token in")
+                            for l in result.stdout.splitlines()), result.stdout)
+
+    def test_a_fictional_project_id_passes(self):
+        token = self.token({"project_id": FICTIONAL_GAME})
+        result = self.scan(self.planted('`{"project_id": "' + FICTIONAL_GAME + '"}` ' + token))
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
 
     def copied_plan_skill(self, fixed_data):
@@ -1849,6 +1891,63 @@ class ReviewFixes20261110(unittest.TestCase):
                        "once step 8 has created the report file"):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, run)
+
+
+class Findings20261215(unittest.TestCase):
+    """KING-24279: the mcp-plan references follow kinoa-mcp 142551c0."""
+    REFS = os.path.join(ROOT, "skills", "mcp-plan", "references")
+
+    def read(self, name):
+        with open(os.path.join(self.REFS, name), encoding="utf-8") as f:
+            return f.read()
+
+    def test_no_reference_names_what_the_server_dropped(self):
+        for name in sorted(set(os.listdir(self.REFS)) - {"background.md"}):   # history names the old ones
+            text = self.read(name)
+            for gone in ("GAME_ACCESS_DENIED", "kinoa_games_list", "kinoa_player_search", "confirmToken: null"):
+                with self.subTest(file=name, gone=gone):
+                    self.assertNotIn(gone, text)
+
+    def test_stand_facts_say_dry_run_omits_the_token_and_name_developer(self):
+        text = self.read("stand-facts.md")
+        self.assertIn("no `meta.confirmToken`", text)
+        self.assertIn("`developer`", text)
+
+    def test_fixed_data_names_the_projects_list(self):
+        self.assertIn("`kinoa_projects_list`", self.read("fixed-data.md"))
+
+    def test_a_length_the_pattern_refuses_is_not_reachable(self):
+        self.assertIn("``not reachable: the pattern refuses len<N>-``", self.read("plan-template.md"))
+
+    def test_the_role_revocation_pair_is_the_second_mint_exception(self):
+        for name in ("rules.md", "plan-template.md"):
+            with self.subTest(file=name):
+                self.assertIn("role-revocation pair", self.read(name))
+
+    # --- the fix pass after the whole-branch review ---
+
+    def test_no_skill_or_eval_names_what_the_server_dropped(self):
+        for rel in ("mcp-plan/SKILL.md", "mcp-run/SKILL.md", "mcp-plan/evals/evals.json", "mcp-run/evals/evals.json"):
+            with open(os.path.join(ROOT, "skills", rel), encoding="utf-8") as f:
+                text = f.read()
+            for gone in ("GAME_ACCESS_DENIED", "kinoa_games_list", "kinoa_player_search"):
+                with self.subTest(file=rel, gone=gone):
+                    self.assertNotIn(gone, text)
+
+    def test_an_expired_token_after_a_revocation_is_a_fail_not_blocked(self):
+        text = self.read("plan-template.md")
+        self.assertIn("`PERMISSION_DENIED` whatever the token's age", text)
+        self.assertNotIn("makes the probe `BLOCKED`", text)
+
+    def test_the_revocation_confirm_goes_with_the_part_b_grey_probes(self):
+        text = self.read("plan-template.md")
+        self.assertIn("one of the grey-box probes of Part B", text)
+        self.assertNotIn("at the end of that later checkpoint", text)
+
+    def test_the_not_reachable_length_goes_to_section_1_3(self):
+        text = self.read("plan-template.md")
+        self.assertIn("Its §1.3 row says ``not reachable: the pattern refuses len<N>-``", text)
+        self.assertNotIn("before its length is judged", text)
 
 
 if __name__ == "__main__":

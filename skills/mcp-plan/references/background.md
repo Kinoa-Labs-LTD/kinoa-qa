@@ -293,3 +293,28 @@ that a tool may still check a rule early (`kinoa_tag_create`, `tag_name_taken`),
 either leg passes. When a run cannot tell whether such a behaviour is a defect, it writes a note,
 not a finding: the reverse of the general rule in `report-blocks.md`, because here the doubt is
 about the design, and the design is already decided.
+
+## The findings of KING-24279 (2026-12-15)
+
+Three planning hand-overs, collected in KING-24279 (filed 2026-11-18), listed where the references
+and the stand disagreed. Each was checked against kinoa-mcp `origin/develop` at `142551c0` before it changed a rule:
+
+- **`PROJECT_ACCESS_DENIED`** (`rules.md`): `ToolErrorCode` holds no `GAME_ACCESS_DENIED`.
+- **Both argument names** (`plan-template.md`, check 24; `check-distribution.sh`): about 54 tools
+  still declare `game_id`, the rest `project_id`; 24 declare `target_game_id` and 33
+  `target_project_id`. Check 24 and the privacy scan read only the game names, so a `project_id`
+  was neither checked against §0 nor scanned for a real uuid.
+- **`kinoa_projects_list`** (`fixed-data.md`): `kinoa_games_list` and `kinoa_player_search` are not
+  in the server.
+- **Dry-run leaves the token out** (`stand-facts.md`): `ToolPreview.Meta` is
+  `@JsonInclude(NON_NULL)`.
+- **`developer`** (`stand-facts.md`): `roles.yml` defines it as `kinoa_*`.
+- **The length probe a pattern refuses** (`plan-template.md`): the `len<N>-` shape cannot reach a
+  field whose pattern refuses `-`, so a planning chat could not write the required probe.
+- **The role-revocation pair** (`rules.md`, `plan-template.md`): the only exception to "grey probes
+  go last" covered the token-expiry pair, so a revocation probe had no legal place for its mint.
+  The registry checks the role before the write gate on every leg (`McpToolRegistry`), so the
+  confirm leg after the revocation expects `PERMISSION_DENIED`.
+
+Left open: the games-claim clock (KING-24117 refreshes the session on a claim miss, throttled 30 s),
+the connector hiding `outputSchema`, and a preview-only `sem` case of one story's plan.

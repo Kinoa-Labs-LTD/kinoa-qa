@@ -144,20 +144,21 @@ testing", "this checks my own document, not the stand", "this link is meant to b
   ([`stand-facts.md`](stand-facts.md#server-budgets-and-timings)). The wait starts when the `GET`
   (or the pasted rows) matched, not when the `PUT` answered. It is measured as the time of a wait
   (`stand-facts.md`, budgets), and section 3 records when it started and ended.
-- **A change to the caller's game access runs on a different clock.** `GAME_ACCESS_DENIED` is
+- **A change to the caller's game access runs on a different clock.** `PROJECT_ACCESS_DENIED` is
   decided from the `games[]` claim in the caller's own token, not from `user_role`: through the
   OAuth connector that claim is re-read only when the access token refreshes (the games-claim
   line of [`stand-facts.md`](stand-facts.md#server-budgets-and-timings)), so a 20 s wait proves
   nothing. Prefer a probe that needs no games change at all — `FOREIGN`, a well-formed uuid
   belonging to no game, exercises the same denial instantly for a read tool and for a write tool.
   The server checks the `games[]` claim before it looks up the role, so a write case on `FOREIGN`
-  expects `GAME_ACCESS_DENIED`, and `PERMISSION_DENIED` is a `FAIL` with a finding.
+  expects `PROJECT_ACCESS_DENIED`, and `PERMISSION_DENIED` is a `FAIL` with a finding.
 - **A COMPANY-scope row covers both fixture games.** What that allows and forbids in a checkpoint
   is in [`fixed-data.md`](fixed-data.md#games-and-players).
 - The grey-box probes are the last thing in each part, never interleaved with the rest, because a
-  probe floods, expires or deletes what a later case expects untouched. One row is the exception:
-  the mint row of the token-expiry pair is a preview only, and it sits in a tool section
-  ([`plan-template.md`](plan-template.md#segments)).
+  probe floods, expires or deletes what a later case expects untouched. Two rows are the exception,
+  each a preview only: the mint row of the token-expiry pair, which sits in a tool section, and the
+  mint row of the role-revocation pair, which sits in an earlier Part B checkpoint whose role may
+  call the tool, while its confirm stays with the Part B grey-box probes ([`plan-template.md`](plan-template.md#segments)).
 
 ## Statuses
 
@@ -315,7 +316,7 @@ says which of the two sources the write list came from.
   without performing it.
 - **The permission check runs before the write gate.** A role-denied or game-denied write is
   refused on the *first* leg and never receives a token, so expect `PERMISSION_DENIED` /
-  `GAME_ACCESS_DENIED` in place of a preview rather than after one. A denied write also spends no
+  `PROJECT_ACCESS_DENIED` in place of a preview rather than after one. A denied write also spends no
   preview budget.
 - **Validation lives in the backend, so the preview does not validate** (owner ruling,
   2026-10-26, KING-23809; it replaces the ruling of 2026-10-12). The backend decides on the
